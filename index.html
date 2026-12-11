@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>360° – around the globe</title>
+  <meta name="description" content="Mein Online-Jahr 2026 in 135 Orten – eine interaktive Scroll-Geschichte.">
+  <link rel="preload" href="assets/fonts/bruno-ace-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css?v=30">
+</head>
+<body>
+
+  <!-- Hintergrund: weiche, verschwommene Farbflächen (ohne Orange). Bewegung steuert js/main.js -->
+  <div id="bg" aria-hidden="true">
+    <i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="blob b4"></i><i class="blob b5"></i>
+  </div>
+
+  <!-- Logo oben rechts: Planet mit Ring -->
+  <a class="brand" href="#" aria-label="360° around the globe – nach oben">
+    <svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
+      <g transform="translate(32 32) rotate(-24)">
+        <path class="brand-ring" d="M -26 0 A 26 8 0 0 1 26 0" />            <!-- hinterer Teil des Rings -->
+        <circle class="brand-planet" r="11" />
+        <path class="brand-ring" d="M -26 0 A 26 8 0 0 0 26 0" />            <!-- vorderer Teil des Rings -->
+      </g>
+    </svg>
+  </a>
+
+  <main id="scroller">
+    <div class="stage">
+
+      <!-- Sterne: Startscreen = wenige Sterne, Screen 2 = Raster voller Sterne -->
+      <canvas id="stars" aria-hidden="true"></canvas>
+
+      <!-- ===== SCREEN 1: Start ===== -->
+      <section id="hero" aria-label="Start">
+        <svg id="logo360" viewBox="0 0 800 300" role="img" aria-label="360 Grad – around the globe">
+          <defs>
+            <!-- Maske in Form der Ziffern: nur dort wird der dunkle Rand des Rings sichtbar,
+                 dadurch sieht es aus, als läge der Ring vor der 0 -->
+            <mask id="glyphMask" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="300">
+              <use href="#t360" fill="#fff" />
+            </mask>
+          </defs>
+
+          <!-- Ring, hinterer Teil (liegt hinter der 0) -->
+          <g id="ringBackWrap"><g class="ringT"><path class="ring ring-back" pathLength="1" /></g></g>
+
+          <text id="t360" x="400" y="195" text-anchor="middle" font-size="190">360<tspan id="deg" font-size="92" dy="-78">°</tspan></text>
+
+          <!-- Ring, vorderer Teil (liegt vor der 0) mit dunklem Rand nur auf der Ziffer -->
+          <g mask="url(#glyphMask)"><g class="ringT"><path class="ring-halo ring-front" pathLength="1" /></g></g>
+          <g id="ringFrontWrap"><g class="ringT"><path class="ring ring-front" pathLength="1" /></g></g>
+
+          <text id="sub" x="0" y="238" font-size="26">around the globe</text>
+        </svg>
+
+        <!-- Pfeile: erst einer, dann zwei, dann alle drei, Endlosschleife -->
+        <div class="chevrons" aria-hidden="true">
+          <svg viewBox="0 0 24 14" class="chev c1"><polyline points="2,2 12,11 22,2" /></svg>
+          <svg viewBox="0 0 24 14" class="chev c2"><polyline points="2,2 12,11 22,2" /></svg>
+          <svg viewBox="0 0 24 14" class="chev c3"><polyline points="2,2 12,11 22,2" /></svg>
+        </div>
+      </section>
+
+      <!-- ===== SCREEN 2: Intro "Worum geht's?" (liegt auf dem Sternenraster) ===== -->
+      <section id="intro" aria-label="Worum geht es hier?">
+        <div class="in-wrap">
+          <h2 class="in-title">Worum geht&rsquo;s hier?</h2>
+          <p class="in-lead">Das ist mein Online-Jahr 2026: alles, was ich bei Google Maps gesucht, gespeichert und besucht habe. Du reist einmal mit, von den Zahlen bis zu meinen Reisen.</p>
+          <ol class="in-steps">
+            <li><b>1</b><span><strong>Erst die Zahlen</strong><em>Wie viel ich gesucht habe und welche Orte ganz oben stehen.</em></span></li>
+            <li><b>2</b><span><strong>Dann die Reisen</strong><em>Du wählst eine aus und gehst sie mit mir durch, von der Planung bis zum letzten Schritt.</em></span></li>
+            <li><b>3</b><span><strong>Zum Schluss ein Rätsel</strong><em>Du suchst einen Ort auf dem Globus.</em></span></li>
+          </ol>
+        </div>
+        <div class="chevrons next in-cue" aria-hidden="true">
+          <svg viewBox="0 0 24 14" class="chev c1"><polyline points="2,2 12,11 22,2" /></svg>
+          <svg viewBox="0 0 24 14" class="chev c2"><polyline points="2,2 12,11 22,2" /></svg>
+          <svg viewBox="0 0 24 14" class="chev c3"><polyline points="2,2 12,11 22,2" /></svg>
+        </div>
+      </section>
+
+      <!-- ===== SCREEN 6, 7, 8: das Milchglas wandert durch die Screens ===== -->
+      <section id="searches" aria-label="Suchanfragen, meistgesuchter Ort und Top 10">
+        <!-- Screen 8: Top-10-Diagramm (wird in js/top.js gebaut), liegt hinter dem Glas -->
+        <div class="top-ten" id="topTen" role="img" aria-label="Balkendiagramm der zehn meistgesuchten Orte">
+          <div class="tt-inner" id="ttInner">
+            <div class="tt-axis" id="ttAxis"></div>
+            <div class="tt-mine" id="ttMine"></div>
+            <div class="tt-cols" id="ttCols"></div>
+          </div>
+        </div>
+
+        <!-- Screen 7: meistgesuchter Ort -->
+        <div class="top-one" id="topOne">
+          <div class="t1-sw" id="t1Sw">
+            <p class="t1-num" id="t1Line"><span id="t1Num">0</span> x</p>
+            <p class="t1-name" id="t1Name"></p>
+            <p class="t1-cap" id="t1Cap"></p>
+          </div>
+        </div>
+
+        <!-- das Glas: Screen 6 (Zahl), Screen 7 (Rang 1), Screen 8 (Top 10); die Punkte daran sind die Themen, die noch kommen -->
+        <div class="glass-zone" id="glassZone">
+          <div class="glass-rot" id="glassRot" aria-hidden="true"><div class="glass-glow"></div></div>
+          <div class="glass">
+            <div class="s-in" id="sIn">
+              <p class="s-num" id="srchNum" aria-live="off">0</p>
+              <p class="s-label" id="srchLbl">Suchanfragen nach Orten in 2026</p>
+              <p class="s-sub" id="srchSub"></p>
+            </div>
+            <div class="o-c o7" id="o7" aria-hidden="true"><p class="o7-n">1<span>st</span></p></div>
+            <div class="o-c o8" id="o8" aria-hidden="true"><p class="o8-t">Top</p><p class="o8-n">10</p><p class="o8-k">Suchanfragen</p></div>
+          </div>
+          <div class="sats" id="sats" aria-hidden="true"></div>
+        </div>
+        <div class="pills years" id="years" role="group" aria-label="Jahr wählen">
+          <button type="button" data-year="2026" aria-pressed="true">2026</button>
+          <button type="button" data-year="2025" aria-pressed="false">2025</button>
+          <button type="button" data-year="2024" aria-pressed="false">2024</button>
+        </div>
+        <div class="s-next" id="sNext">
+          <p id="sNextTxt">meistgesuchter Ort in 2026</p>
+          <div class="chevrons-s" aria-hidden="true">
+            <svg viewBox="0 0 24 14" class="chev c1"><polyline points="2,2 12,11 22,2" /></svg>
+            <svg viewBox="0 0 24 14" class="chev c2"><polyline points="2,2 12,11 22,2" /></svg>
+          </div>
+        </div>
+        <p id="srchSr" class="sr-only" aria-live="polite"></p>
+      </section>
+
+      <!-- ===== SCREEN 6: Reisen-Übersicht (Globus, beim Scrollen Zoom auf die Europakarte) ===== -->
+      <section id="reisen" aria-label="Meine Reisen">
+        <div class="rs-shadow" id="rsShadow"></div>
+        <div class="rs-zone" id="rsZone"><div class="rs-wrap" id="rsWrap"><canvas id="rsCv" role="img" aria-label="Globus mit meinen Reisen. Jede Reise ist eine Linie, die ihre Orte verbindet. Tippe eine Reise an, um sie auszuwählen."></canvas></div></div>
+        <div class="rs-head" id="rsHead"><h3>Reisen</h3><p id="rsP">Das sind meine Reisen der letzten Jahre. Wähle eine aus, um mehr zu erfahren.</p></div>
+        <div class="rs-legend" id="rsLeg" aria-hidden="true"><span class="y24">2024</span><span class="y25">2025</span><span class="y26">2026</span></div>
+        <button type="button" class="rs-turn" id="rsTurn">&larr; USA 2024: Globus drehen</button>
+        <div class="rs-sel" id="rsSel" aria-live="polite"><p class="rs-sel-k" id="rsSelK">Noch keine Reise ausgewählt</p><p class="rs-sel-n" id="rsSelN"></p><p class="rs-sel-d" id="rsSelD"></p></div>
+        <button type="button" class="rs-next" id="rsNext">Weiter &rarr;</button>
+        <div class="rs-tip" id="rsTip" role="status"></div>
+        <div class="rs-cue" id="rsCue" aria-hidden="true"><p id="rsCueTxt">hineinzoomen</p>
+          <div class="chevrons-s"><svg viewBox="0 0 24 14" class="chev c1"><polyline points="2,2 12,11 22,2" /></svg><svg viewBox="0 0 24 14" class="chev c2"><polyline points="2,2 12,11 22,2" /></svg></div></div>
+        <p class="sr-only" id="rsSr" aria-live="polite"></p>
+      </section>
+
+      <!-- ===== SCREEN 7: Planung der gewählten Reise (Chips = Orte, nach dem Monat der ersten Suche) ===== -->
+      <section id="planung" aria-label="Planung der Reise">
+        <div class="pl-head" id="plHead"><h3 id="plTitle">Planung</h3><p id="plP"></p>
+          <div class="pl-leg" id="plLeg"><span><i class="on"></i>hingefahren</span><span><i></i>nur auf der Liste geblieben</span></div></div>
+        <div class="pl-cols" id="plCols"></div>
+        <div class="pl-trip" id="plTrip"><p class="pl-trip-t" id="plTripT"></p><p class="pl-trip-s" id="plTripS">die Reise</p><p class="pl-trip-n" id="plTripN">0</p><p class="pl-trip-l" id="plTripL"></p></div>
+        <p class="pl-note" id="plNote"></p>
+        <div class="rs-cue pl-cue" id="plCue" aria-hidden="true"><p>Tag 1</p>
+          <div class="chevrons-s"><svg viewBox="0 0 24 14" class="chev c1"><polyline points="2,2 12,11 22,2" /></svg><svg viewBox="0 0 24 14" class="chev c2"><polyline points="2,2 12,11 22,2" /></svg></div></div>
+      </section>
+      <section id="tage" aria-label="Die Reise, Tag für Tag">
+        <canvas id="tgCv" aria-hidden="true"></canvas>
+        <div class="tg-leg" id="tgLeg" aria-hidden="true"><span class="now"><i></i>heute</span><span class="old"><i></i>frühere Tage</span></div>
+        <div class="tg-info" id="tgInfo">
+          <div class="tg-a" id="tgA">
+            <h3 class="tg-day" id="tgDayA"></h3>
+            <p class="tg-date" id="tgDateA"></p>
+            <p class="tg-hint" id="tgHint"></p>
+          </div>
+          <div class="tg-b" id="tgB">
+            <h3 class="tg-day" id="tgDay">Tag 1</h3>
+            <p class="tg-date" id="tgDate"></p>
+            <p class="tg-k" id="tgK">Besuchte Orte</p>
+            <ul class="tg-list" id="tgList"></ul>
+          </div>
+        </div>
+        <svg class="tg-ring" id="tgRing" viewBox="-310 -262 620 500" role="img" aria-label="Ring: jeder Abschnitt sind die Schritte eines Tages im Verhältnis zu allen Schritten der Reise"></svg>
+        <div class="rs-cue tg-cue" id="tgCue" aria-hidden="true"><p id="tgCueTxt">weiter</p>
+          <div class="chevrons-s"><svg viewBox="0 0 24 14" class="chev c1"><polyline points="2,2 12,11 22,2" /></svg><svg viewBox="0 0 24 14" class="chev c2"><polyline points="2,2 12,11 22,2" /></svg></div></div>
+        <p class="sr-only" id="tgSr" aria-live="polite"></p>
+      </section>
+
+      <!-- ===== LETZTE SCREENS: Fazit (Stempel), Reisen im Vergleich (Sternbilder), Schritte pro Jahr (Streifen) ===== -->
+      <section id="ende" aria-label="Fazit und Vergleiche">
+        <div class="en-s" id="fz">
+          <div class="en-head"><h3 id="fzT">Fazit</h3><p id="fzP"></p></div>
+          <svg class="fz-stamp" id="fzStamp" viewBox="-300 -300 600 600" role="img" aria-label="Stempel mit den Eckdaten der Reise"></svg>
+          <div class="fz-rows" id="fzRows"></div>
+          <div class="fz-cmp" id="fzCmp"><p class="fz-k">Zum Vergleich</p><p class="fz-t" id="fzCmpT"></p><div class="fz-ruler" id="fzRuler"></div></div>
+        </div>
+        <div class="en-s" id="vg">
+          <div class="en-head"><h3>Reisen im Vergleich</h3><p>Jede Reise als Sternbild, alle im selben Maßstab. So sieht man, wie groß sie wirklich waren.</p></div>
+          <div class="vg-grid" id="vgGrid"></div>
+        </div>
+        <div class="en-s" id="jr">
+          <div class="en-head"><h3>Schritte pro Jahr</h3><p>Jeder Streifen ist ein Tag. Je heller und oranger, desto mehr Schritte.</p></div>
+          <div class="jr-leg" aria-hidden="true"><div class="jr-bar" id="jrLegBar"></div><span>0</span><span>15 000</span><span>30 000+</span></div>
+          <svg class="jr-svg" id="jrSvg" role="img" aria-label="Schritte pro Tag, ein Streifen pro Tag, für jedes Jahr"></svg>
+          <p class="jr-txt" id="jrTxt"></p>
+        </div>
+      
+        <!-- ===== Übergang + RATEN: Globus, Koordinate (Slot-Walzen), Antippen, Auflösung (js/raten.js) ===== -->
+        <div class="rt" id="rt">
+          <div class="rt-intro" id="rtIntro"><h3>Jetzt bist du dran.</h3><p>Ich gebe dir eine Koordinate. Du sagst mir, welcher meiner Orte dahinter steckt.</p></div>
+          <div class="rt-zone" id="rtZone"><div class="globe-shadow"></div><div class="rt-wrap" id="rtWrap"><div class="globe-float"><canvas id="rtGlobe" role="img" aria-label="Drehbarer Globus. Tippe auf die Stelle, an der du den Ort vermutest."></canvas></div></div></div>
+          <div class="rt-head" id="rtHead">
+            <p class="rt-lbl" id="rtLbl">Wo war ich?</p>
+            <div class="rt-coord" id="rtCoord" aria-hidden="true"></div>
+            <p class="rt-dist" id="rtDist">0 km</p>
+          </div>
+          <p class="rt-tip" id="rtTip"></p>
+          <div class="rt-zoom" id="rtZoom"><button type="button" data-zoom="in" aria-label="Globus vergrößern">+</button><button type="button" data-zoom="out" aria-label="Globus verkleinern">&ndash;</button></div>
+          <div class="rt-btns" id="rtBtns"><button type="button" class="rt-btn ghost" id="rtTipBtn">Tipp</button><button type="button" class="rt-btn main" id="rtMain">Koordinate ziehen</button></div>
+          <div class="rt-res rt-l" id="rtResL"><span class="k">geraten</span><span class="v" id="rtGName">–</span><span class="land" id="rtGLand"></span><span class="c" id="rtGCoord"></span></div>
+          <div class="rt-res rt-r" id="rtResR"><span class="k">richtig</span><span class="v" id="rtRName">–</span><span class="land" id="rtRLand"></span><span class="c" id="rtRCoord"></span></div>
+          <div class="rs-cue rt-cue" id="rtCue" aria-hidden="true"><p>weiter</p>
+            <div class="chevrons-s"><svg viewBox="0 0 24 14" class="chev c1"><polyline points="2,2 12,11 22,2" /></svg><svg viewBox="0 0 24 14" class="chev c2"><polyline points="2,2 12,11 22,2" /></svg></div></div>
+          <p class="sr-only" id="rtSr" aria-live="polite"></p>
+        </div>
+        <!-- FINALE: halbe Kugel, dann ganze Kugel mit Schatten (js/finale.js) -->
+        <div class="finale" id="fin">
+          <i class="fi-glow" id="fiGlow"></i><i class="fi-shadow" id="fiShadow"></i>
+          <canvas id="fiGl" aria-hidden="true"></canvas><canvas id="fiPins" aria-hidden="true"></canvas>
+          <div class="fi-text" id="fiText">
+            <svg id="fiLogo" viewBox="0 0 800 280" role="img" aria-label="360 Grad">
+              <defs><mask id="fiMask" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="280"><use href="#fiT" fill="#fff" /></mask></defs>
+              <g><g class="fi-tr"><path id="fiRingB" class="fi-ring" pathLength="1" /></g></g>
+              <text id="fiT" x="400" y="195" text-anchor="middle" font-size="190">360<tspan font-size="92" dy="-78">°</tspan></text>
+              <g mask="url(#fiMask)"><g class="fi-tr"><path id="fiRingH" class="fi-halo" pathLength="1" /></g></g>
+              <g class="fi-tr"><path id="fiRingF" class="fi-ring" pathLength="1" /></g>
+            </svg>
+            <p class="fi-sub">Unsere Reise endet hier. Danke fürs Mitreisen.</p>
+            <div class="fi-btns"><button type="button" id="fiNew" class="fi-btn main">Neue Koordinate</button><button type="button" id="fiTop" class="fi-btn">Zum Anfang</button></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="data/places.js?v=30"></script>
+  <script src="data/countries.js?v=30"></script>
+  <script src="data/searches.js?v=30"></script>
+  <script src="data/topplaces.js?v=30"></script>
+  <script src="data/schritte.js?v=30"></script>
+  <script src="data/cities.js?v=30"></script>
+  <script src="js/stars.js?v=30"></script>
+  <script src="js/globe.js?v=30"></script>
+  <script src="js/searches.js?v=30"></script>
+  <script src="js/top.js?v=30"></script>
+  <script src="js/trips.js?v=30"></script>
+  <script src="js/reisen.js?v=30"></script>
+  <script src="js/planung.js?v=30"></script>
+  <script src="js/tage.js?v=30"></script>
+  <script src="js/ende.js?v=30"></script>
+  <script src="js/raten.js?v=30"></script>
+  <script src="js/finale.js?v=30"></script>
+  <script src="js/main.js?v=30"></script>
+</body>
+</html>

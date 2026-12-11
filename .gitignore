@@ -1,0 +1,12 @@
+# Rohdaten aus Google Takeout / Apple Health NICHT einchecken (privat, riesig)
+takeout/
+raw-data/
+*.csv
+*.xlsx
+*.pdf
+*.zip
+# Betriebssystem / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+node_modules/

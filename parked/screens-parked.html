@@ -1,0 +1,189 @@
+<!-- Entfernte Screens (Koordinate ziehen, Wo ist, Übersicht, Jahresrad ... Abschluss). Zum Wiedereinbauen die Blöcke zurück in index.html kopieren und die JS-Dateien aus parked/js/ einbinden. -->
+      <!-- ===== SCREEN 2: Koordinate ziehen ===== -->
+      <section id="coord" aria-label="Koordinate ziehen">
+        <p id="caption" class="caption">Halte den Knopf gedrückt. Du bekommst die Koordinate eines meiner gespeicherten Orte.</p>
+
+        <div class="charge" aria-hidden="true"><div class="charge-fill" id="chargeFill"></div></div>
+        <button id="holdBtn" type="button" aria-label="Knopf gedrückt halten und loslassen, um eine Koordinate zu ziehen">
+          <span class="plate"></span>
+          <span class="glow"></span>
+          <span class="rim"></span>
+          <span class="face"></span>
+        </button>
+
+        <!-- Scroll-Hinweis, sobald die Koordinate feststeht -->
+        <div class="chevrons next" aria-hidden="true">
+          <svg viewBox="0 0 24 14" class="chev c1"><polyline points="2,2 12,11 22,2" /></svg>
+          <svg viewBox="0 0 24 14" class="chev c2"><polyline points="2,2 12,11 22,2" /></svg>
+          <svg viewBox="0 0 24 14" class="chev c3"><polyline points="2,2 12,11 22,2" /></svg>
+        </div>
+
+        <p id="srOut" class="sr-only" aria-live="polite"></p>
+      </section>
+
+      <!-- ===== SCREEN 3 + 4: Wo ist … ? / Auflösung ===== -->
+      <section id="where" aria-label="Wo liegt dieser Ort?">
+        <div class="head" id="head">
+          <div class="stack">
+            <p class="lbl l-a">Wo ist</p>
+            <p class="lbl l-b">Entfernung</p>
+          </div>
+          <div class="stack">
+            <p class="big b-a" id="coordText"><span id="coordStr">00.000 | 00.000</span><i class="bl" id="bl"></i></p>
+            <p class="big b-b" id="distText">0 km</p>
+          </div>
+        </div>
+
+        <!-- Globus: schwebt über einem weichen, schwarzen Schatten -->
+        <div id="globeZone">
+          <div class="globe-shadow"></div>
+          <div id="globeWrap"><div class="globe-float"><canvas id="globe" aria-label="Drehbarer Globus. Tippe auf die Stelle, an der du den Ort vermutest." role="img"></canvas></div></div>
+        </div>
+
+        <div class="zoom" id="zoomBtns">
+          <button type="button" data-zoom="in" aria-label="Globus vergrößern">+</button>
+          <button type="button" data-zoom="out" aria-label="Globus verkleinern">–</button>
+        </div>
+
+        <div class="ui3" id="ui3">
+          <p class="hint sr-only" id="hint">Tippe auf den Globus, wo du den Ort vermutest. Ziehen dreht, + und – zoomen.</p>
+          <button type="button" id="checkBtn" class="txtbtn" disabled>prüfen</button>
+        </div>
+
+        <div class="ui4" id="ui4">
+          <div class="res res-l"><span class="k">geraten:</span><span class="v" id="guessName">–</span><span class="land" id="guessLand"></span><span class="c" id="guessCoord"></span></div>
+          <div class="res res-r"><span class="k">richtig</span><span class="v" id="rightName">–</span><span class="land" id="rightLand"></span><span class="c" id="rightCoord"></span></div>
+        </div>
+
+        <!-- Scroll-Hinweis, sobald die Auflösung fertig ist -->
+        <div class="chevrons cue" aria-hidden="true">
+          <svg viewBox="0 0 24 14" class="chev c1"><polyline points="2,2 12,11 22,2" /></svg>
+          <svg viewBox="0 0 24 14" class="chev c2"><polyline points="2,2 12,11 22,2" /></svg>
+          <svg viewBox="0 0 24 14" class="chev c3"><polyline points="2,2 12,11 22,2" /></svg>
+        </div>
+
+        <p id="srWhere" class="sr-only" aria-live="polite"></p>
+      </section>
+
+      <!-- ===== SCREEN 5: Übersicht – alle gespeicherten Orte auf der Weltkarte ===== -->
+      <section id="overview" aria-label="Übersicht aller gespeicherten Orte">
+        <h2 class="ov-title" id="ovTitle">Übersicht</h2>
+        <div class="map-zone" id="mapZone">
+          <div class="map-glow" aria-hidden="true"></div>
+          <div class="map-spin" id="mapSpin"><canvas id="mapCv" role="img" aria-label="Weltkarte vom Nordpol aus gesehen. Kreise zeigen die gespeicherten Orte, nahe Orte bilden größere Kreise."></canvas></div>
+        </div>
+        <div class="ov-cap" id="ovCap">
+          <p class="ov-n" id="ovN">0</p>
+          <p class="ov-k" id="ovK">gespeicherte Orte</p>
+        </div>
+        <div class="pills ov-pills" id="mapPills" role="group" aria-label="Kartenausschnitt">
+          <button type="button" data-view="world" aria-pressed="true">Welt</button>
+          <button type="button" data-view="europe" aria-pressed="false">Europa</button>
+        </div>
+        <div class="ov-tip" id="ovTip" role="status"></div>
+        <div class="chevrons cue" aria-hidden="true">
+          <svg viewBox="0 0 24 14" class="chev c1"><polyline points="2,2 12,11 22,2" /></svg>
+          <svg viewBox="0 0 24 14" class="chev c2"><polyline points="2,2 12,11 22,2" /></svg>
+          <svg viewBox="0 0 24 14" class="chev c3"><polyline points="2,2 12,11 22,2" /></svg>
+        </div>
+        <p id="ovSr" class="sr-only"></p>
+      </section>
+
+
+<!-- === innerhalb von #searches === -->
+        <!-- Screen 9: Jahresrad (Monate) und Bergkette (Tage eines Monats) -->
+        <div class="wheel" id="wheel">
+          <canvas id="whCv" role="img" aria-label="Jahresrad: Zahl meiner Suchanfragen pro Monat in 2024, 2025 und 2026"></canvas>
+          <div class="wh-head" id="whHead"><button type="button" class="wh-back" id="whBack">&lsaquo; Jahresrad</button><h3 id="whMonth"></h3><p id="whSub"></p></div>
+          <div class="wh-tip" id="whTip"></div>
+          <div class="wh-note" id="whNote"><p class="wh-ex">Jede Zacke ist ein Monat, je länger, desto mehr Suchanfragen. Die Ringe sind die Jahre: innen 2024, außen 2026.</p><p class="wh-mk" id="whMk"></p><p class="wh-hint" id="whHint">Tippe auf eine Zacke, dann siehst du die einzelnen Tage.</p></div>
+          <p class="sr-only" id="whSr"></p>
+        </div>
+        <!-- Screen 10: Uhrzeit (Halbkreis: 0 bis 24 Uhr, Ringe = Wochentage) -->
+        <div class="clock" id="clock">
+          <canvas id="ckCv" role="img" aria-label="Halbkreis von 0 bis 24 Uhr. Die sieben Ringe sind die Wochentage, je heller ein Feld, desto mehr Suchanfragen in dieser Stunde."></canvas>
+          <div class="ck-head" id="ckHead"><h3>Wann ich suche</h3><p>Der Halbkreis ist ein Tag: links Mitternacht, oben Mittag, rechts wieder Mitternacht. Jeder Ring ist ein Wochentag, innen Montag, außen Sonntag. Je heller ein Feld, desto mehr Einträge hat mein Suchverlauf in dieser Stunde, über das ganze Jahr zusammengezählt.</p></div>
+          <div class="ck-note" id="ckNote">
+            <div class="ck-leg"><span>weniger</span><i></i><span>mehr</span></div>
+            <p class="ck-pk"><span class="ck-dash"></span>meistgesuchte Stunde des Jahres</p>
+            <p class="ck-mk" id="ckMk"></p>
+            <p class="ck-zone">Alle Uhrzeiten in MEZ. Auf Reisen verschieben sie sich.</p>
+          </div>
+          <p class="sr-only" id="ckSr"></p>
+        </div>
+        <!-- Screen 11 bis 13: Schritte (Gesamt als Punktewand, Monate als Strahlen, ein Monat als Tagespunkte) -->
+        <div class="steps" id="steps">
+          <canvas id="stCv" role="img" aria-label="Schritte: Gesamtzahl pro Jahr als Punkte, danach der Durchschnitt pro Monat als Strahlen und die einzelnen Tage eines Monats."></canvas>
+          <div class="st-head" id="stH1"><h3>Wie viel ich gelaufen bin</h3><p>Jeder Punkt sind 1.000 Schritte.</p></div>
+          <div class="st-head" id="stH2"><h3>Mein Schnitt pro Monat</h3><p>Jeder Strahl ist ein Monat. Je länger und dicker, desto mehr Schritte pro Tag im Durchschnitt. Tippe auf einen Monat.</p></div>
+          <div class="st-head" id="stH3"><button class="st-back" id="stBack" type="button">← alle Monate</button><h3 id="stH3T">März 2026</h3><p id="stH3P"></p></div>
+          <div class="st-tip" id="stTip" role="status"></div>
+          <p class="st-note" id="stNote"></p>
+          <p class="st-info" id="stInfo"></p>
+          <p class="sr-only" id="stSr"></p>
+        </div>
+        <!-- Screen 14: Orte gesamt (Halbkugel aus Milchglas auf dem Horizont) -->
+        <div class="orte" id="orte">
+          <i class="or-blob" id="orBlobA"></i><i class="or-blob b2" id="orBlobB"></i>
+          <div class="or-halo" id="orHalo"></div>
+          <div class="or-refl" id="orRefl"></div>
+          <div class="or-sun" id="orSun" role="img" aria-label="Halbkugel: der Anteil meiner besuchten Orte, in Bändern nach dem Jahr des letzten Besuchs">
+            <div class="or-glass">
+              <i class="or-b y24" id="orB2024"></i><i class="or-b y25" id="orB2025"></i><i class="or-b y26" id="orB2026"></i>
+              <div class="or-sheen"></div><div class="or-grain"></div>
+            </div>
+            <div class="or-rim"></div>
+          </div>
+          <div class="or-line" id="orLine"></div>
+          <div class="or-lg" id="orLg2024"><b>2024</b><span></span></div>
+          <div class="or-lg" id="orLg2025"><b>2025</b><span></span></div>
+          <div class="or-lg" id="orLg2026"><b>2026</b><span></span></div>
+          <i class="or-dot" id="orDot"></i><p class="or-dot-l" id="orDotL"></p>
+          <div class="or-blk or-yes" id="orYes"><p class="or-n" id="orYesN">0</p><p class="or-l" id="orYesL"></p></div>
+          <div class="or-blk or-no" id="orNo"><p class="or-n" id="orNoN">0</p><p class="or-l" id="orNoL"></p></div>
+          <div class="or-head" id="orHead"><h3>Wie viele meiner Orte ich besucht habe</h3><p>Die Kugel steht für alle meine gespeicherten Orte. Gefärbt ist, was ich schon besucht habe, nach dem Jahr meines letzten Besuchs.</p></div>
+          <p class="or-note" id="orNote">Besuch = letzter Besuch laut Orte-Liste. Die Fläche entspricht jeweils der Zahl der Orte.</p>
+          <div class="or-tip" id="orTip" role="status"></div>
+          <p class="sr-only" id="orSr"></p>
+        </div>
+        <!-- Screen 15: Sankey (Kontinent, Liste, Besuch) -->
+        <div class="sankey" id="sankey">
+          <canvas id="skCv" role="img" aria-label="Sankey-Diagramm: jeder gespeicherte Ort läuft von seinem Kontinent über seine Liste zum Besuch (2026, 2025, 2024 oder noch nicht besucht)."></canvas>
+          <div class="sk-head" id="skHead"><h3>Von meiner Karte zum Besuch</h3><p id="skP">Jeder Streifen ist ein gespeicherter Ort. Er läuft von seinem Kontinent über seine Liste zu meinem Besuch.</p></div>
+          <div class="sk-tip" id="skTip" role="status"></div>
+          <p class="sk-note" id="skNote">Der Kontinent ist aus den Koordinaten berechnet. Besuch = letzter Besuch laut Orte-Liste.</p>
+          <p class="sr-only" id="skSr"></p>
+        </div>
+        <!-- Screen 16: Karte der Liste (Entfernungen) -->
+        <div class="karte" id="karte">
+          <canvas id="kaCv" role="img" aria-label="Karte mit den Orten meiner Liste. Von mein Ort führen Linien mit Entfernungen zu allen anderen Orten."></canvas>
+          <div class="ka-head" id="kaHead"><h3>Wie weit sind meine Orte voneinander entfernt?</h3><p id="kaP"></p></div>
+          <div class="ka-head ka-head2" id="kaHead2"><h3>Wie weit sind meine Orte voneinander entfernt?</h3><p>Je näher ich komme, desto genauer die Zahlen: erst Kilometer, dann Meter. Pfeile am Rand zeigen Orte außerhalb des Bildes.</p></div>
+          <div class="ka-ctl" id="kaCtl"><button type="button" id="kaIn" aria-label="Hineinzoomen">+</button><button type="button" id="kaOut" aria-label="Herauszoomen">–</button><button type="button" id="kaHome" aria-label="Alle Orte zeigen">⌂</button></div>
+          <button type="button" class="ka-mine" id="kaMine">↺ zurück zu mein Ort</button>
+          <div class="ka-tip" id="kaTip" role="status"></div>
+          <p class="ka-note" id="kaNote"></p>
+          <p class="sr-only" id="kaSr"></p>
+        </div>
+        <!-- Screen 17: Abschluss mit der großen Erdkugel -->
+        <div class="finale" id="finale">
+          <i class="fi-glow" id="fiGlow"></i>
+          <canvas id="fiGl" aria-hidden="true"></canvas><canvas id="fiPins" aria-hidden="true"></canvas>
+          <div class="fi-text" id="fiText">
+            <svg id="fiLogo" viewBox="0 0 800 280" role="img" aria-label="360 Grad">
+              <defs><mask id="fiMask" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="280"><use href="#fiT" fill="#fff" /></mask></defs>
+              <g><g class="fi-tr"><path id="fiRingB" class="fi-ring" pathLength="1" /></g></g>
+              <text id="fiT" x="400" y="195" text-anchor="middle" font-size="190">360<tspan font-size="92" dy="-78">°</tspan></text>
+              <g mask="url(#fiMask)"><g class="fi-tr"><path id="fiRingH" class="fi-halo" pathLength="1" /></g></g>
+              <g class="fi-tr"><path id="fiRingF" class="fi-ring" pathLength="1" /></g>
+            </svg>
+            <p class="fi-sub">Danke fürs Mitreisen. Das war mein Online-Jahr 2026, einmal rund um die Welt.</p>
+            <div class="fi-btns"><button type="button" id="fiNew" class="fi-btn main">Neuer Ort</button><button type="button" id="fiTop" class="fi-btn">Zum Anfang</button></div>
+          </div>
+        </div>
+
+<!-- === im Glas (Screen 6) === -->
+            <div class="o-c o9" id="o9" aria-hidden="true"><p class="o9-n" id="o9N">0</p><p class="o9-l" id="o9L">Suchanfragen</p></div>
+            <div class="o-c o10" id="o10" aria-hidden="true"><p class="o10-n" id="o10N">13–14 Uhr</p><p class="o10-l" id="o10L"></p></div>
+            <div class="o-c o11" id="o11" aria-hidden="true"><p class="o11-n" id="o11N">0</p><p class="o11-l" id="o11L">Schritte</p><p class="o11-s" id="o11S"></p></div>
+            <div class="o-c o12" id="o12" aria-hidden="true"><p class="o12-n" id="o12N"></p><p class="o12-l" id="o12L"></p><p class="o12-s" id="o12S"></p></div>
