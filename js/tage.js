@@ -31,7 +31,7 @@
   const MIN_EXTENT_KM = 380;      // so viel Land zeigt die Karte mindestens (ein einzelner Ort wird nicht riesig herangezoomt)
   const RING_R = 148, RING_W = 60; // Ring: Mittellinie und Dicke (innen 118, außen 178; dicker = RING_W erhöhen)
   const GAP_DEG = 1.8;            // Lücke zwischen zwei Tagesabschnitten
-  const BASE_VH = 20.6;
+  const BASE_VH = 17;
   const END_VH = 10.9;             // Scroll-Länge nach dem letzten Tag für die Schluss-Screens (js/ende.js, js/raten.js)             // Scroll-Länge vor den Tagen (in Bildschirmhöhen); pro Tag kommt eine dazu (siehe main.js: Y0)
   const OUTLIER_KM = 150;         // ein Ort ohne anderen Ort des Tages in diesem Umkreis (wenn die anderen beieinander liegen) wird nicht in die Strecke eingebaut
   const NOPLACE = 'keine gespeicherten besuchten Orte an diesem Tag';
