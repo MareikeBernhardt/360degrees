@@ -52,10 +52,9 @@ body {
 
 /* ---------- Bühne (bleibt beim Scrollen stehen) ---------- */
 /* Länge der Seite = Scrollstrecke (siehe SEG in js/main.js). Ohne gewählte Reise endet sie bei der Karte, mit Reise kommt die Planung dazu. */
-#scroller { position: relative; z-index: 1; height: 1370vh; }
-#scroller.has-trip { height: 1740vh; }
+#scroller { position: relative; z-index: 1; height: 1730vh; }
+#scroller.has-trip { height: 2100vh; }
 .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-#stars { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* ---------- Screen 1: Hero ---------- */
 #hero { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
@@ -425,14 +424,6 @@ body {
   .wh-note { left: 6vw; width: 88vw; bottom: 13vh; font-size: 14px; }
   .wh-hint { display: none; }
 }
-
-/* Halbkreise am Glas = Themen, die noch kommen (fest am Rand, Teil des Glases) */
-.sats { position: absolute; inset: 0; pointer-events: none; }
-.sat { position: absolute; left: 50%; top: 50%; width: calc(var(--gd) * .07); height: calc(var(--gd) * .035); margin-left: calc(var(--gd) * -.035); margin-top: calc(var(--gd) * -.035);
-  transform-origin: 50% 100%; border-radius: calc(var(--gd) * .035) calc(var(--gd) * .035) 0 0; box-sizing: border-box; will-change: transform;
-  background: radial-gradient(circle at 50% 100%, rgba(255,246,246,.30), rgba(255,246,246,.14));
-  border: 1px solid rgba(255,246,246,.38); border-bottom: 0;
-  backdrop-filter: blur(24px) saturate(1.25); -webkit-backdrop-filter: blur(24px) saturate(1.25); }
 
 /* Screen 7: meistgesuchter Ort */
 .top-one { position: absolute; z-index: 2; opacity: 0; visibility: hidden; display: flex; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
