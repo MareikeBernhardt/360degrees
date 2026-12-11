@@ -19,7 +19,7 @@
   const e = (v, a, b) => clamp((v - a) / (b - a));
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const hero = $('#hero'), intro = $('#intro'), scroller = $('#scroller'), starsEl = $('#stars');
+  const hero = $('#hero'), intro = $('#intro'), scroller = $('#scroller');
   const blobs = [...document.querySelectorAll('.blob')];
 
   /* ---------- Hintergrund: Position der Farbflächen je Scroll-Fortschritt ----------
@@ -84,24 +84,27 @@
   window.addEventListener('resize', () => requestAnimationFrame(placeRing));
 
   /* ---------- Scroll-Strecken (in Bildschirmhöhen H; Anfang, Länge) ----------
-     p      0.0 bis 2.6   Start -> Intro (Sterne füllen den Screen)
-     m2     3.4 + 0.9     Intro -> Glas (Suchanfragen)
-     m3     4.7 + 0.9     Glas -> meistgesuchter Ort
-     m4     6.0 + 0.9     meistgesuchter Ort -> Top 10
-     m5     7.3 + 1.2     Top 10: Diagramm läuft nach oben
-     m6     8.6 + 0.9     Top 10: rauszoomen, alle Jahre
-     m7     9.9 + 0.9     Top 10 -> Reisen (Glas wird zum Globus, Linien wachsen)
-     mz    11.1 + 1.2     Reisen: auf die Karte zoomen
-     mp0   12.8 + 0.9     Reisen -> Planung (erst wenn eine Reise gewählt ist)
-     mp1   14.0 + 1.8     Planung: Spalten füllen sich
-     mt    16.0 + 0.5     Planung -> Tag 1 (Karte und Ring erscheinen)
+     p      0.0 bis 1.7   Start -> Intro (Text "Worum geht's?")
+     m2     2.5 + 0.9     Intro -> Glas (Suchanfragen)          danach Pause 1,4 (Suchanfragen-Screen)
+     m3     4.8 + 0.9     Glas -> meistgesuchter Ort            danach Pause 1,4 (Top 1 Ort)
+     m4     7.1 + 0.9     meistgesuchter Ort -> Top 10
+     m5     8.4 + 1.2     Top 10: Diagramm läuft nach oben
+     m6     9.7 + 0.9     Top 10: rauszoomen, alle Jahre        danach Pause 1,4 (Übersicht)
+     m7    12.0 + 0.9     Top 10 -> Reisen (Glas wird zum Globus, Linien wachsen)   danach Pause 1,8 (Reisen auf dem Globus, Reise antippen)
+     mz    14.7 + 1.2     Reisen: auf die Karte zoomen
+     mp0   16.4 + 0.9     Reisen -> Planung (erst wenn eine Reise gewählt ist)
+     mp1   17.6 + 1.8     Planung: Spalten füllen sich
+     mt    19.6 + 0.5     Planung -> Tag 1 (Karte und Ring erscheinen)
      danach pro Tag eine Bildschirmhöhe (Karte wächst mit, Ring füllt sich); die Länge der Seite setzt js/tage.js
-     danach 9 bis 11 Reise-Fazit, Reisen im Vergleich, Schritte pro Jahr (js/ende.js, je 1,6 Bildschirmhöhen) */
+     danach 9 bis 11 Reise-Fazit, Reisen im Vergleich, Schritte pro Jahr (js/ende.js, je 1,6 Bildschirmhöhen), Raten, Finale
+     Die Pausen sind die Lücken zwischen den Strecken: dort bleibt der Screen stehen. Länge verändern = alle späteren Anfänge, Y0 und die Seitenhöhe
+     (css: #scroller, #scroller.has-trip; js/tage.js: BASE_VH = Y0 + 0.45) um dasselbe verschieben. */
   const SEG = {
-    m2: [3.4, 0.9], m3: [4.7, 0.9], m4: [6.0, 0.9], m5: [7.3, 1.2], m6: [8.6, 0.9], m7: [9.9, 0.9],
-    mz: [11.1, 1.2], mp0: [12.8, 0.9], mp1: [14.0, 1.8], mt: [16.0, 0.5],
+    m2: [2.5, 0.9], m3: [4.8, 0.9], m4: [7.1, 0.9], m5: [8.4, 1.2], m6: [9.7, 0.9], m7: [12.0, 0.9],
+    mz: [14.7, 1.2], mp0: [16.4, 0.9], mp1: [17.6, 1.8], mt: [19.6, 0.5],
   };
-  const Y0 = 16.55;                 // Tag-Screens: Tag d ist bei y = Y0 + (d - 0.05) fertig (siehe js/tage.js); davor läuft der Übergang
+  const Y0 = 20.15;                 // Tag-Screens: Tag d ist bei y = Y0 + (d - 0.05) fertig (siehe js/tage.js); davor läuft der Übergang
+  const P_LEN = 1.7;                // Start -> Intro: so viele Bildschirmhöhen (ohne Sternenscreen)
   const KEYS = Object.keys(SEG);
   const raw = {}, sm = {};
   KEYS.forEach((k) => { raw[k] = 0; sm[k] = 0; });
@@ -109,7 +112,7 @@
   function readScroll() {
     const H = window.innerHeight, y = window.scrollY;
     sy = y / H;
-    target = clamp(y / (2.6 * H));
+    target = clamp(y / (P_LEN * H));
     KEYS.forEach((k) => { raw[k] = clamp((y - SEG[k][0] * H) / (SEG[k][1] * H)); });
   }
   // Sobald eine Reise gewählt ist, wird die Seite länger (Planung kommt dazu)
@@ -128,13 +131,12 @@
     p += (target - p) * (reduce ? 1 : 0.12);
     if (Math.abs(target - p) < 0.0005) p = target;
 
-    const heroA = 1 - clamp((p - 0.06) / 0.16);
+    const heroA = 1 - clamp((p - 0.08) / 0.24);
     hero.style.opacity = heroA.toFixed(3);
     hero.style.transform = `translateY(${(-(1 - heroA) * 28).toFixed(1)}px)`;
     hero.style.visibility = heroA <= 0 ? 'hidden' : 'visible';
 
-    const fill = clamp((p - 0.10) / 0.52);
-    const uiA = clamp((p - 0.62) / 0.14);
+    const uiA = clamp((p - 0.40) / 0.20);
 
     const dt = Math.min(0.25, Math.max(0, (time - (lastT || time)) / 1000)); lastT = time;
     const mk = reduce ? 1 : 1 - Math.exp(-dt * 5.5);       // zeitbasiert: gleich schnell bei jeder Bildrate
@@ -142,18 +144,15 @@
     const { m2, m3, m4, m5, m6, m7, mz, mp0, mp1, mt } = sm;
     dayU += ((sy - Y0) - dayU) * (reduce ? 1 : mk); if (Math.abs((sy - Y0) - dayU) < 0.0008) dayU = sy - Y0;
 
-    // Intro liegt auf dem normalen Blur-Hintergrund; die Sterne sind vorher schon weg
+    // Intro liegt auf dem normalen Blur-Hintergrund
     const introA = uiA * (1 - e(m2, 0, 0.4));
     intro.style.opacity = introA.toFixed(3);
     intro.style.visibility = introA <= 0.001 ? 'hidden' : 'visible';
     intro.classList.toggle('live', introA > 0.9);
-    const starFade = 1 - clamp((p - 0.46) / 0.2);   // die Sterne bauen sich nach dem Start auf und lösen sich auf, bevor der Intro-Text kommt
-    starsEl.style.opacity = starFade.toFixed(3);
 
     // Hintergrund nur neu setzen, wenn sich etwas bewegt (Scroll) oder alle ~70 ms (langsames Treiben)
     const rr = m2 + m3 + m4 + m5 * 0.5 + m6 * 0.5 + m7 + mz * 0.5 + mp0 + mp1 * 0.5 + mt * 0.5 + Math.min(1.5, Math.max(0, dayU + 0.55) * 0.12);
     if (Math.abs(p - bgP) > 0.0004 || Math.abs(rr - bgR) > 0.0004 || Math.abs(dayU - bgQ) > 0.0004 || time - bgT > 70) { paintBackground(p, time, rr, dayU); bgP = p; bgR = rr; bgQ = dayU; bgT = time; }
-    T.stars.render(time, fill, starFade <= 0.001 ? 1 : 0);
 
     T.yearsFade = e(m7, 0, 0.3);                           // die Jahres-Knöpfe gehen mit dem Weg zu den Reisen
     if (T.searches) T.searches.update(m2, time, m3, m4, m7, 0, 0, 0, 0);

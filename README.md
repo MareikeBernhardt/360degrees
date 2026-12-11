@@ -39,7 +39,7 @@ Meistgesuchter Ort, Rad mit Diagrammen, Endkarte. Wer hochscrollt und den Knopf 
 Zahlen in `data/searches.js` (aus Suchverlauf_Auswertung.xlsx, Blatt Überblick): Suchen + angesehene Orte + Routen pro Jahr. 2026 geht nur bis 12.11.
 
 ## Top-Orte (Screen 7 + 8)
-Daten in `data/topplaces.js` (Suchvorgänge pro Ort, 30-Minuten-Regel). Die vorderen Plätze sind Alltagsorte (Zuhause, Schule, Hochschule): Namen dort bei Bedarf ändern. Einstellungen: `TOPICS_TOTAL`, `SAT_START`, `SAT_STEP` (Punkte am Glas) in `js/searches.js`; `BAR_H` (Länge des längsten Balkens = Scrolllänge) und `TICK_STEP` (Abstand der Hilfslinien) in `js/top.js`.
+Daten in `data/topplaces.js` (Suchvorgänge pro Ort, 30-Minuten-Regel). Die vorderen Plätze sind Alltagsorte (Zuhause, Schule, Hochschule): Namen dort bei Bedarf ändern. Einstellungen: `BAR_H` (Länge des längsten Balkens = Scrolllänge) und `TICK_STEP` (Abstand der Hilfslinien) in `js/top.js`.
 
 Screen 8: links "mein Ort" (Suchen pro Jahr aus `jahre` in `data/places.js`), dann Platz 1 bis 10. Alle Jahre haben denselben Maßstab. Am Ende zoomt das Diagramm raus (`m6` in `js/main.js`): alle drei Jahre übereinander, Klick auf einen Balken wählt das Jahr, Namen der anderen Jahre stehen am Balkenende (Jahresfarben: `.bar.y2026/y2025/y2024` in `css/style.css`).
 
@@ -49,9 +49,7 @@ das Glas ist die Nabe des Rads, drei Ringe (innen 2024, außen 2026) mit 12 Zack
 Einstellungen oben in `js/wheel.js`: `WHEEL_SIZE_DESKTOP`, `DETAIL_SCALE`, `SPIKE_LEN`, `SPIKE_WIDTH`. Scrollstrecke: `m7Raw` in `js/main.js`, `#scroller.has-map` in `css/style.css`.
 
 ## Offen / Merken
-- Nach dem letzten Screen klären: Was passiert mit den Halbkreisen am Glas (`TOPICS_TOTAL`, `SAT_START`, `SAT_STEP` in `js/searches.js`)? Evtl. verschwinden sie am Ende ganz.
 - Noch offen: Entscheidung, ob bei der Karte echte Kartenkacheln eingebunden werden (`TILES` in js/karte.js, bisher leer = nur Länderflächen und Raster).
-- Nach dem letzten Screen: Was passiert mit den Halbkreisen am Glas? Sie sind mit Screen 12 alle aufgenommen (`TOPICS_TOTAL`, `SAT_START`, `SAT_STEP` in js/searches.js); das Glas wird in Screen 14 zur Halbkugel und blendet dabei aus.
 - GeoNames-Namensnennung (CC BY 4.0) auf der fertigen Seite; Alltagsorte in `data/topplaces.js` und `data/timeline.js` vor dem Veröffentlichen prüfen.
 
 
@@ -135,3 +133,8 @@ Noch offen: Finale (Globus + 360°) nach der Auflösung, Check der Alltagsorte i
 ## Das Finale (js/finale.js)
 Kommt nach der Auflösung beim Raten, wenn man weiterscrollt. Erst steigt eine große Kugel halb von unten ins Bild (oben: 360°-Logo, „Unsere Reise endet hier. Danke fürs Mitreisen.“, Knöpfe „Neue Koordinate“ / „Zum Anfang“), beim weiteren Scrollen wird sie zur ganzen Kugel mit Schatten (mit Abstand). Die Kugel dreht sich von selbst, alle gespeicherten Orte leuchten in den Jahresfarben.
 Einstellungen oben in der Datei (`T_RISE`, `T_MORPH`, `ROT_SPEED`, `GAP`, `TEXT_SCALE`). Die Scroll-Länge steht in `js/tage.js` (`END_VH`). „Neue Koordinate“ spult zurück zum Raten (`T360.raten.next()`).
+
+## Scroll-Längen (Stand Dezember)
+Der Sternenscreen am Anfang ist weg (`js/stars.js` liegt in `parked/js/`). Start -> Intro dauert jetzt `P_LEN` = 1,7 Bildschirmhöhen. Die Pausen zwischen den Strecken in `SEG` (js/main.js) sind länger: Suchanfragen, Top 1 Ort, Top-10-Übersicht je 1,4, Reisen auf dem Globus 1,8 Bildschirmhöhen. Wer eine Pause ändert, verschiebt alle späteren Anfänge in `SEG`, `Y0` sowie die Seitenhöhe (`#scroller` / `#scroller.has-trip` in css/style.css und `BASE_VH` in js/tage.js).
+
+Die kleinen Halbkreise am Glas (Themen, die noch kommen) sind entfernt.

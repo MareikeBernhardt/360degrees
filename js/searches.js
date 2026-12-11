@@ -21,17 +21,13 @@
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const sec = $('#searches'), zone = $('#glassZone'), num = $('#srchNum'), lbl = $('#srchLbl'), sub = $('#srchSub');
-  const glassRot = $('#glassRot'), sIn = $('#sIn'), o7 = $('#o7'), o8 = $('#o8'), satsBox = $('#sats');
+  const glassRot = $('#glassRot'), sIn = $('#sIn'), o7 = $('#o7'), o8 = $('#o8');
   const years = $('#years'), next = $('#sNext'), nextTxt = $('#sNextTxt'), sr = $('#srchSr');
   const DATA = window.SEARCH_YEARS;
   if (!sec || !DATA) return;
 
   // ===== EINSTELLUNGEN =====
   const HALF_TURN = 180;          // wie weit sich das Glas beim Erscheinen dreht (Grad); die Richtung kommt aus SPIN_DEG in overview.js
-  const TOPICS_TOTAL = 3;         // Themen ab Screen 7 insgesamt (meistgesucht, Top 10, Reisen):
-                                  // auf Screen 7 hängen TOPICS_TOTAL-1 Halbkreise am Glas, auf Screen 8 eins weniger
-  const SAT_START = -107;         // Winkel des ersten Halbkreises am Glas (Grad, 0 = rechts, -90 = oben)
-  const SAT_STEP = 50;            // Abstand der Halbkreise am Rand (Grad)
 
   const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   let year = 2026, shown = 0, tw = null, started = false;
@@ -95,16 +91,6 @@
   }
   const mixPose = (A, B, t) => ({ cx: A.cx + (B.cx - A.cx) * t, cy: A.cy + (B.cy - A.cy) * t, d: A.d * Math.pow(B.d / A.d, t) });
 
-  /* ---------- Halbkreise am Glas = Themen, die noch kommen ----------
-     Sie sitzen fest am Rand und gehören zum Glas (sie bewegen sich nur mit ihm, nicht extra). */
-  const NS = Math.max(0, TOPICS_TOTAL - 1);
-  const sats = [];
-  for (let i = 0; i < NS; i++) {
-    const el = document.createElement('i'); el.className = 'sat'; el.style.display = 'none';
-    satsBox.appendChild(el);
-    sats.push({ el, a: SAT_START + i * SAT_STEP });
-  }
-
   let lastShown = -1, lastCue = '';
   function update(m2, time, m3 = 0, m4 = 0, m7 = 0, m8 = 0, m9 = 0, m10 = 0, m11 = 0) {
     const vis = m2 > 0.004 && m7 < 0.999;
@@ -136,21 +122,6 @@
     sIn.style.opacity = (e(m2, 0.74, 0.98) * (1 - e(m3, 0, 0.3))).toFixed(3);
     o7.style.opacity = (e(m3, 0.55, 0.85) * (1 - e(m4, 0, 0.3))).toFixed(3);
     o8.style.opacity = (e(m4, 0.5, 0.8) * (1 - e(m7, 0, 0.3))).toFixed(3);
-
-    // --- Halbkreise: wachsen auf dem Weg zu Screen 7 aus dem Rand, Nr. 0 (das nächste Thema) wird auf dem Weg zu Screen 8 vom Glas aufgenommen ---
-    const R = gd / 2;
-    for (let i = 0; i < sats.length; i++) {
-      const s = sats[i];
-      let sc = backOut(e(m3, 0.4 + 0.04 * i, 0.8 + 0.04 * i)), dist = R - 1;
-      if (i === 0) sc *= 1 - ease(e(m4, 0.1, 0.65));                  // bleibt am Rand des Glases und taucht langsam darin ein
-      if (i === 1) sc *= 1 - ease(e(m7, 0.1, 0.65));                  // der nächste Punkt wird beim Weg zum Jahresrad aufgenommen
-      if (i === 2) sc *= 1 - ease(e(m8, 0.1, 0.65));                  // und der nächste beim Weg zur Uhrzeit
-      if (i === 3) sc *= 1 - ease(e(m9, 0.1, 0.65));                  // zu den Gesamtschritten
-      if (i === 4) sc *= 1 - ease(e(m10, 0.1, 0.65));                 // zu den Monaten
-      if (sc < 0.01) { if (s.el.style.display !== 'none') s.el.style.display = 'none'; continue; }
-      s.el.style.display = '';
-      s.el.style.transform = `rotate(${(s.a + 90).toFixed(1)}deg) translate(0, ${(-dist).toFixed(1)}px) scale(${sc.toFixed(3)})`;
-    }
 
     // --- Jahres-Knöpfe: bleiben stehen, rücken ab Screen 7 nach unten rechts (Handy: unten Mitte) ---
     const pw = years.offsetWidth, ph = years.offsetHeight, bx = years.offsetLeft, by = years.offsetTop + ph / 2;
